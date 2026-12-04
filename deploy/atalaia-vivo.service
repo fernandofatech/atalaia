@@ -1,0 +1,9 @@
+[Unit]
+Description=Atalaia: balão no ar agora
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/atalaia.conf
+ExecStart=/opt/atalaia/venv-python /opt/atalaia/coletor/coletor.py --vivo
+ExecStart=/opt/atalaia/venv-python /opt/atalaia/coletor/publicar.py --vivo
+TimeoutStartSec=50

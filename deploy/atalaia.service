@@ -1,0 +1,12 @@
+[Unit]
+Description=Atalaia: gera e publica os dados das sondagens
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/atalaia.conf
+ExecStart=/opt/atalaia/venv-python /opt/atalaia/coletor/coletor.py
+ExecStart=/opt/atalaia/venv-python /opt/atalaia/coletor/publicar.py
+Nice=10
+TimeoutStartSec=900

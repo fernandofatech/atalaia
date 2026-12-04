@@ -1,0 +1,10 @@
+[Unit]
+Description=Atalaia a cada 15 min
+
+[Timer]
+OnBootSec=3min
+OnCalendar=*:02/15
+RandomizedDelaySec=30
+
+[Install]
+WantedBy=timers.target

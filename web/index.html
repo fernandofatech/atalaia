@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atalaia · sondagens de balão meteorológico em São Paulo · PU2TQF</title>
+<meta name="description" content="Os balões meteorológicos do Campo de Marte recebidos por radioamador: perfil da atmosfera do chão até 30 km, índices de tempestade, replay dos voos e dados abertos. Projeto de estudo do radioamador PU2TQF.">
+<meta property="og:title" content="Atalaia · a atmosfera de São Paulo medida pelos balões meteorológicos">
+<meta property="og:description" content="Sondagens do Campo de Marte recebidas pela estação de radioamador PU2TQF. Projeto de estudo, pesquisa e radioamadorismo.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='11' r='8' fill='%2338bdf8'/%3E%3Cpath d='M16 19v10' stroke='%23e2e8f0' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="topo">
+  <div class="marca">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="11" r="8"/><path d="M16 19v10"/></svg>
+    <div><b>Atalaia</b><small>sondagens de balão meteorológico em São Paulo</small></div>
+  </div>
+  <nav>
+    <a href="#agora">Agora</a><a href="#mapa">Balões</a><a href="#sondagem">Sondagem</a>
+    <a href="#historico">Histórico</a><a href="#dados">Dados</a><a href="#sobre">Sobre</a>
+  </nav>
+  <span class="indicativo" title="indicativo de radioamador">PU2TQF</span>
+</header>
+
+<div class="aviso" role="note">
+  <b>Projeto de estudo, pesquisa e radioamadorismo.</b> Não é serviço oficial e não substitui os alertas da Defesa Civil.
+  Emergência: <a href="tel:199">199 Defesa Civil</a> · <a href="tel:193">193 Bombeiros</a> · alertas por SMS: envie seu CEP para <b>40199</b>.
+</div>
+
+<main>
+<section id="agora">
+  <h1>A atmosfera de São Paulo, pelo último balão</h1>
+  <p class="sub" id="gerado">carregando…</p>
+  <div class="cartoes">
+    <article class="cartao" id="c-risco"><h3>Potencial de tempestade</h3><div class="nivel">–</div><p></p></article>
+    <article class="cartao" id="c-voo"><h3>Último balão</h3><div class="valor">–</div><p></p></article>
+    <article class="cartao" id="c-umidade"><h3>Água na coluna de ar</h3><div class="valor">–</div><p></p></article>
+    <article class="cartao" id="c-altura"><h3>Altura do 0 °C</h3><div class="valor">–</div><p></p></article>
+  </div>
+  <div class="leitura" id="leitura"></div>
+</section>
+
+<section id="mapa">
+  <h2>Balões no ar</h2>
+  <p class="sub">O balão de agora (se houver) e os recebidos pela rede de radioamadores nas últimas horas. Fora do horário dos lançamentos, mostra a trajetória do último voo. Atualiza sozinho.</p>
+  <div id="mapa-vivo"></div>
+  <p class="nota" id="vivo-info"></p>
+</section>
+
+<section id="sondagem">
+  <h2>Sondagem: do chão até 30 km</h2>
+  <p class="sub">Duas vezes por dia a Aeronáutica solta um balão no Campo de Marte. A estação PU2TQF recebe a radiossonda em 403 MHz, junta com outras estações de radioamadores pelo SondeHub e calcula o perfil.</p>
+  <div class="linha-controle"><label>Voo <select id="sel-voo"></select></label> <a id="link-sondehub" target="_blank" rel="noopener">ver no SondeHub ↗</a></div>
+  <div class="grade2">
+    <div class="painel"><h3>Perfil vertical</h3><svg id="g-perfil" viewBox="0 0 520 520" role="img" aria-label="temperatura e ponto de orvalho por altitude"></svg>
+      <p class="legenda"><i class="l-t"></i> temperatura <i class="l-td"></i> ponto de orvalho <i class="l-p"></i> parcela de ar que sobe do chão</p></div>
+    <div class="painel"><h3>Trajetória do balão</h3><div id="mapa-voo"></div>
+      <div class="replay"><button id="voo-play">▶</button><input type="range" id="voo-t" min="0" max="1000" value="0"><span id="voo-info"></span></div></div>
+  </div>
+  <div class="indices" id="indices"></div>
+  <div class="painel"><h3>Vento em altitude</h3><div id="ventos" class="ventos"></div></div>
+</section>
+
+<section id="historico">
+  <h2>Histórico das sondagens</h2>
+  <p class="sub">Cada ponto é um balão. Os números de todos os voos estão em <a href="/dados/sondagens/sondagens.csv">sondagens.csv</a>.</p>
+  <div class="grade2">
+    <div class="painel"><h3>Energia para tempestade (CAPE, J/kg)</h3><svg id="h-cape" viewBox="0 0 560 220"></svg></div>
+    <div class="painel"><h3>Índice K</h3><svg id="h-k" viewBox="0 0 560 220"></svg></div>
+    <div class="painel"><h3>Água precipitável (mm)</h3><svg id="h-pw" viewBox="0 0 560 220"></svg></div>
+    <div class="painel"><h3>Altura do 0 °C (km)</h3><svg id="h-zero" viewBox="0 0 560 220"></svg></div>
+    <div class="painel"><h3>Altura máxima do balão (km)</h3><svg id="h-alt" viewBox="0 0 560 220"></svg></div>
+    <div class="painel"><h3>Vento mais forte, corrente de jato (km/h)</h3><svg id="h-jato" viewBox="0 0 560 220"></svg></div>
+  </div>
+</section>
+
+<section id="dados">
+  <h2>Dados abertos</h2>
+  <p>Todas as sondagens em JSON e CSV, sob licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt_BR" target="_blank" rel="noopener">CC BY 4.0</a>: use, cruze e publique, citando a fonte. O código é aberto (MIT).</p>
+  <div class="tabela-wrap"><table class="dados">
+    <tr><td><a href="/dados/estado.json">/dados/estado.json</a></td><td>a última sondagem, resumida</td><td>15 min</td></tr>
+    <tr><td><a href="/dados/sondagens/indice.json">/dados/sondagens/indice.json</a></td><td>todos os voos com índices e leitura</td><td>15 min</td></tr>
+    <tr><td><code>/dados/sondagens/&lt;serial&gt;.json</code></td><td>perfil completo (de 50 em 50 m), vento, trajetória, inversões</td><td>por voo</td></tr>
+    <tr><td><a href="/dados/sondagens/sondagens.csv">/dados/sondagens/sondagens.csv</a></td><td>um voo por linha, pronto para planilha ou pandas</td><td>15 min</td></tr>
+    <tr><td><a href="/dados/vivo.json">/dados/vivo.json</a></td><td>balão no ar agora, recebido pela PU2TQF</td><td>1 min</td></tr>
+  </table></div>
+  <p class="nota">Para citar: <i>PU2TQF. Atalaia: sondagens de balão meteorológico em São Paulo recebidas por radioamador, 2026. https://atalaia.moretes.com</i></p>
+</section>
+
+<section id="sobre">
+  <h2>Sobre o projeto</h2>
+  <div class="grade2">
+    <div>
+      <h3>O balão</h3>
+      <p>Por volta das 8h30 e das 20h30 (sondagens das 12 e 00 UTC), a Aeronáutica solta no Campo de Marte um balão com uma radiossonda Vaisala RS41. Ela sobe a uns 5 m/s até o balão estourar, entre 20 e 35 km, transmitindo temperatura, umidade, pressão e GPS uma vez por segundo. O mundo inteiro faz o mesmo nos mesmos horários, e esses dados alimentam a previsão do tempo global.</p>
+      <h3>Por que um radioamador?</h3>
+      <p>Radioamadores são voluntários licenciados pela Anatel que operam estações próprias e apoiam a Defesa Civil quando a comunicação comum cai. Aqui, uma estação caseira com um receptor SDR e uma antena recebe o mesmo sinal da radiossonda e transforma o voo em informação aberta para a cidade.</p>
+      <h3>Como funciona</h3>
+      <ol class="passos">
+        <li>A estação PU2TQF decodifica a radiossonda em 403 MHz (radiosonde_auto_rx) e envia ao <a href="https://sondehub.org" target="_blank" rel="noopener">SondeHub</a>, rede mundial de receptores voluntários.</li>
+        <li>O Atalaia junta a recepção própria com a das outras estações, para ter o voo do chão ao estouro.</li>
+        <li>Calcula o perfil e os índices, e publica página e dados abertos a cada 15 minutos.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>Limites, com franqueza</h3>
+      <ul>
+        <li>É material de estudo. Não use para decidir evacuação: siga a Defesa Civil.</li>
+        <li>O balão mede uma coluna de ar, duas vezes por dia. Tempestades de verão podem surgir entre um balão e outro, e em outro ponto da cidade.</li>
+        <li>A posição da estação é arredondada (~11 km).</li>
+      </ul>
+      <h3>Para pesquisadores e escolas</h3>
+      <p>Os dados são livres. Para sugerir indicadores ou estudar a série histórica, abra uma conversa no <a href="https://github.com/fernandofatech/atalaia" target="_blank" rel="noopener">repositório do projeto</a>.</p>
+      <p class="nota">Fontes: estação PU2TQF · <a href="https://sondehub.org" target="_blank" rel="noopener">SondeHub</a> · <a href="https://github.com/projecthorus/radiosonde_auto_rx" target="_blank" rel="noopener">radiosonde_auto_rx</a> · mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <span>Atalaia · estação de radioamador <b>PU2TQF</b> · São Paulo</span>
+  <span>código <a href="https://github.com/fernandofatech/atalaia" target="_blank" rel="noopener">MIT</a> · dados <a href="https://creativecommons.org/licenses/by/4.0/deed.pt_BR" target="_blank" rel="noopener">CC BY 4.0</a></span>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="app.js"></script>
+</body>
+</html>
